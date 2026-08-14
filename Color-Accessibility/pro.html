@@ -1,0 +1,1158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ColorGuard | UI Accessibility Analyzer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* ─── Reset & Base ─────────────────────────────────── */
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --ink:        #0e0e0e;
+            --ink-light:  #444;
+            --paper:      #f5f2eb;
+            --paper-dark: #eae6dc;
+            --rule:       #d4cfc4;
+            --accent:     #c84b2f;
+            --accent-dim: #e8755e;
+            --green:      #2d6a4f;
+            --amber:      #b5631a;
+            --blue:       #1a4a7a;
+            --white:      #ffffff;
+
+            --font-display: 'DM Serif Display', serif;
+            --font-body:    'DM Sans', sans-serif;
+            --font-mono:    'DM Mono', monospace;
+
+            --gap: 2rem;
+            --max: 1160px;
+            --radius: 4px;
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: var(--font-body);
+            background: var(--paper);
+            color: var(--ink);
+            font-size: 16px;
+            line-height: 1.6;
+        }
+
+        a { color: inherit; text-decoration: none; }
+        ul { list-style: none; }
+
+        .container {
+            max-width: var(--max);
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        /* ─── Utility ───────────────────────────────────────── */
+        .tag {
+            display: inline-block;
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            background: var(--ink);
+            color: var(--paper);
+            padding: 0.25rem 0.7rem;
+            border-radius: 2px;
+        }
+
+        .tag-outline {
+            background: transparent;
+            color: var(--ink);
+            border: 1px solid var(--ink);
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-family: var(--font-body);
+            font-size: 0.9rem;
+            font-weight: 500;
+            padding: 0.75rem 1.5rem;
+            border-radius: var(--radius);
+            cursor: pointer;
+            border: 1.5px solid transparent;
+        }
+
+        .btn-primary {
+            background: var(--ink);
+            color: var(--paper);
+            border-color: var(--ink);
+        }
+
+        .btn-primary:hover {
+            background: var(--accent);
+            border-color: var(--accent);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--ink);
+            border-color: var(--ink);
+        }
+
+        .btn-outline:hover {
+            background: var(--ink);
+            color: var(--paper);
+        }
+
+        .btn-large { padding: 0.95rem 2rem; font-size: 1rem; }
+
+        .divider {
+            border: none;
+            border-top: 1px solid var(--rule);
+            margin: 0;
+        }
+
+        /* ─── Navbar ────────────────────────────────────────── */
+        .navbar {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: var(--paper);
+            border-bottom: 1px solid var(--rule);
+        }
+
+        .nav-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 60px;
+        }
+
+        .logo {
+            font-family: var(--font-display);
+            font-size: 1.45rem;
+            letter-spacing: -0.01em;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .logo i { color: var(--accent); font-size: 1.1rem; }
+        .logo span { color: var(--accent); }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+        }
+
+        .nav-links a {
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--ink-light);
+        }
+
+        .nav-links a:hover { color: var(--ink); }
+
+        /* ─── Hero ──────────────────────────────────────────── */
+        .hero {
+            padding: 5rem 0 4rem;
+            border-bottom: 1px solid var(--rule);
+        }
+
+        .hero-grid {
+            display: grid;
+            grid-template-columns: 1fr 420px;
+            gap: 4rem;
+            align-items: start;
+        }
+
+        .hero-eyebrow {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .hero-eyebrow-line {
+            display: block;
+            width: 40px;
+            height: 1.5px;
+            background: var(--accent);
+        }
+
+        .hero-eyebrow span {
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--accent);
+        }
+
+        .hero h1 {
+            font-family: var(--font-display);
+            font-size: clamp(2.4rem, 5vw, 3.6rem);
+            line-height: 1.12;
+            letter-spacing: -0.02em;
+            margin-bottom: 1.25rem;
+        }
+
+        .hero h1 em {
+            font-style: italic;
+            color: var(--accent);
+        }
+
+        .hero-desc {
+            font-size: 1.05rem;
+            color: var(--ink-light);
+            max-width: 520px;
+            margin-bottom: 2.5rem;
+            line-height: 1.7;
+        }
+
+        .hero-actions {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        /* Hero visual card */
+        .hero-card {
+            background: var(--white);
+            border: 1px solid var(--rule);
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .hero-card-top {
+            background: var(--ink);
+            padding: 0.75rem 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .card-dots { display: flex; gap: 6px; }
+        .card-dots span {
+            width: 10px; height: 10px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.2);
+        }
+        .card-dots span:first-child { background: #ff5f57; }
+        .card-dots span:nth-child(2) { background: #febc2e; }
+        .card-dots span:last-child { background: #28c840; }
+
+        .card-label {
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            color: rgba(255,255,255,0.5);
+        }
+
+        .hero-card-body { padding: 1.5rem; }
+
+        .check-row {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr auto;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid var(--rule);
+        }
+
+        .check-row:last-child { border-bottom: none; }
+
+        .swatch {
+            height: 38px;
+            border-radius: 3px;
+        }
+
+        .s1 { background: #e74c3c; }
+        .s2 { background: #c84b2f; }
+        .s3 { background: #a8d5a2; }
+        .s4 { background: #2d6a4f; }
+        .s5 { background: #f5c77e; }
+        .s6 { background: #b5631a; }
+
+        .check-arrow { color: var(--ink-light); font-size: 0.8rem; }
+
+        .pass-badge {
+            font-family: var(--font-mono);
+            font-size: 0.65rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            background: #d4edda;
+            color: #155724;
+            padding: 0.2rem 0.5rem;
+            border-radius: 2px;
+            white-space: nowrap;
+        }
+
+        .hero-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0;
+            border-top: 1px solid var(--rule);
+        }
+
+        .hero-stat {
+            padding: 1rem 1.25rem;
+            border-right: 1px solid var(--rule);
+        }
+
+        .hero-stat:last-child { border-right: none; }
+
+        .hero-stat-num {
+            font-family: var(--font-display);
+            font-size: 1.8rem;
+            line-height: 1;
+            color: var(--accent);
+        }
+
+        .hero-stat-label {
+            font-family: var(--font-mono);
+            font-size: 0.68rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--ink-light);
+            margin-top: 0.3rem;
+        }
+
+        /* ─── Section Header ────────────────────────────────── */
+        .section-head {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            align-items: end;
+            padding-bottom: 2.5rem;
+            border-bottom: 1px solid var(--rule);
+            margin-bottom: 2.5rem;
+        }
+
+        .section-num {
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--ink-light);
+            margin-bottom: 0.75rem;
+        }
+
+        .section-head h2 {
+            font-family: var(--font-display);
+            font-size: clamp(1.8rem, 3.5vw, 2.6rem);
+            line-height: 1.15;
+            letter-spacing: -0.02em;
+        }
+
+        .section-head p {
+            color: var(--ink-light);
+            font-size: 1rem;
+            line-height: 1.7;
+        }
+
+        /* ─── Features ──────────────────────────────────────── */
+        .features {
+            padding: 5rem 0;
+            border-bottom: 1px solid var(--rule);
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            border: 1px solid var(--rule);
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .feature-card {
+            padding: 2rem 1.75rem;
+            border-right: 1px solid var(--rule);
+            background: var(--white);
+        }
+
+        .feature-card:last-child { border-right: none; }
+
+        .feature-card:hover { background: var(--paper-dark); }
+
+        .feature-icon {
+            width: 42px;
+            height: 42px;
+            background: var(--ink);
+            color: var(--paper);
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .feature-card h3 {
+            font-family: var(--font-display);
+            font-size: 1.2rem;
+            margin-bottom: 0.75rem;
+            letter-spacing: -0.01em;
+        }
+
+        .feature-card p {
+            font-size: 0.875rem;
+            color: var(--ink-light);
+            line-height: 1.65;
+        }
+
+        /* ─── How It Works ──────────────────────────────────── */
+        .how {
+            padding: 5rem 0;
+            border-bottom: 1px solid var(--rule);
+        }
+
+        .steps-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0;
+            border: 1px solid var(--rule);
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .step {
+            padding: 2.5rem 2rem;
+            background: var(--white);
+            border-right: 1px solid var(--rule);
+            position: relative;
+        }
+
+        .step:last-child { border-right: none; }
+
+        .step-num {
+            font-family: var(--font-display);
+            font-size: 4rem;
+            line-height: 1;
+            color: var(--rule);
+            position: absolute;
+            top: 1.5rem;
+            right: 1.5rem;
+        }
+
+        .step-tag {
+            font-family: var(--font-mono);
+            font-size: 0.68rem;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin-bottom: 0.75rem;
+        }
+
+        .step h3 {
+            font-family: var(--font-display);
+            font-size: 1.5rem;
+            margin-bottom: 0.75rem;
+            letter-spacing: -0.01em;
+        }
+
+        .step p {
+            font-size: 0.9rem;
+            color: var(--ink-light);
+            line-height: 1.65;
+        }
+
+        /* ─── Demo Section ──────────────────────────────────── */
+        .demo-section {
+            padding: 5rem 0;
+        }
+
+        .demo-layout {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 0;
+            border: 1px solid var(--rule);
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        /* Controls sidebar */
+        .controls-panel {
+            background: var(--ink);
+            color: var(--paper);
+            padding: 2rem 1.5rem;
+            border-right: 1px solid #333;
+        }
+
+        .controls-panel h3 {
+            font-family: var(--font-display);
+            font-size: 1.3rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .controls-panel .sub {
+            font-size: 0.8rem;
+            color: rgba(245,242,235,0.5);
+            margin-bottom: 1.75rem;
+            line-height: 1.6;
+        }
+
+        .option-label {
+            font-family: var(--font-mono);
+            font-size: 0.65rem;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: rgba(245,242,235,0.4);
+            margin-bottom: 0.75rem;
+        }
+
+        .radio-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+            margin-bottom: 2rem;
+        }
+
+        .radio-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.65rem 0.9rem;
+            border-radius: 3px;
+            border: 1px solid transparent;
+            cursor: pointer;
+            font-size: 0.875rem;
+            color: rgba(245,242,235,0.7);
+        }
+
+        .radio-item.active,
+        .radio-item:hover {
+            background: rgba(245,242,235,0.08);
+            border-color: rgba(245,242,235,0.15);
+            color: var(--paper);
+        }
+
+        .radio-item.active { border-color: var(--accent); }
+
+        .radio-item input { display: none; }
+
+        .radio-dot {
+            width: 10px; height: 10px;
+            border-radius: 50%;
+            border: 1.5px solid rgba(245,242,235,0.3);
+            flex-shrink: 0;
+        }
+
+        .radio-item.active .radio-dot {
+            background: var(--accent);
+            border-color: var(--accent);
+        }
+
+        .status-box {
+            padding: 0.85rem;
+            border-radius: 3px;
+            font-size: 0.8rem;
+            line-height: 1.5;
+            margin-bottom: 1rem;
+            display: flex;
+            gap: 0.5rem;
+            align-items: flex-start;
+        }
+
+        .status-warn {
+            background: rgba(181,99,26,0.2);
+            color: #f0a060;
+            border: 1px solid rgba(181,99,26,0.3);
+        }
+
+        .status-ok {
+            background: rgba(45,106,79,0.2);
+            color: #6fcf97;
+            border: 1px solid rgba(45,106,79,0.3);
+        }
+
+        .status-hidden { display: none; }
+
+        .btn-correct {
+            width: 100%;
+            background: var(--accent);
+            color: var(--white);
+            border: none;
+            padding: 0.8rem 1rem;
+            border-radius: 3px;
+            font-family: var(--font-body);
+            font-size: 0.875rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .btn-correct:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+        }
+
+        .btn-correct:hover:not(:disabled) {
+            background: #a53b22;
+        }
+
+        /* Preview panel */
+        .preview-panel {
+            background: var(--paper-dark);
+            padding: 1.75rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+
+        .preview-topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .preview-topbar-label {
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--ink-light);
+        }
+
+        /* Mock dashboard */
+        .widget-sandbox {
+            background: var(--white);
+            border: 1px solid var(--rule);
+            border-radius: 5px;
+            padding: 1.5rem;
+        }
+
+        .dash-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .dash-card {
+            padding: 1.25rem;
+            border-radius: 4px;
+        }
+
+        .dash-card h4 {
+            font-family: var(--font-mono);
+            font-size: 0.68rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            margin-bottom: 0.5rem;
+            opacity: 0.7;
+        }
+
+        .dash-amount {
+            font-family: var(--font-display);
+            font-size: 2rem;
+            line-height: 1;
+            margin-bottom: 0.5rem;
+        }
+
+        .dash-trend {
+            font-size: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+
+        .primary-card {
+            background: #1a4a7a;
+            color: #fff;
+        }
+
+        .warning-card {
+            background: #b5631a;
+            color: #fff;
+        }
+
+        .dash-btns {
+            display: flex;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+
+        .mock-btn {
+            padding: 0.6rem 1.2rem;
+            border-radius: 3px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            border: none;
+            cursor: pointer;
+            font-family: var(--font-body);
+        }
+
+        .submit-btn {
+            background: #2d6a4f;
+            color: #fff;
+        }
+
+        .cancel-btn {
+            background: transparent;
+            color: var(--ink);
+            border: 1px solid var(--rule);
+        }
+
+        .chart-row {
+            display: flex;
+            align-items: flex-end;
+            gap: 6px;
+            height: 60px;
+        }
+
+        .bar {
+            border-radius: 3px 3px 0 0;
+            flex: 1;
+        }
+
+        .bar-1 { height: 80%; background: #1a4a7a; }
+        .bar-2 { height: 55%; background: #2d6a4f; }
+        .bar-3 { height: 100%; background: #b5631a; }
+
+        /* Score strip */
+        .score-strip {
+            display: flex;
+            gap: 0;
+            border: 1px solid var(--rule);
+            border-radius: 4px;
+            overflow: hidden;
+            background: var(--white);
+        }
+
+        .score-cell {
+            flex: 1;
+            padding: 0.9rem 1.25rem;
+            border-right: 1px solid var(--rule);
+        }
+
+        .score-cell:last-child { border-right: none; }
+
+        .score-cell-label {
+            font-family: var(--font-mono);
+            font-size: 0.65rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--ink-light);
+            margin-bottom: 0.3rem;
+        }
+
+        .score-cell-value {
+            font-family: var(--font-display);
+            font-size: 1.3rem;
+            color: var(--ink);
+        }
+
+        .badge-pass {
+            background: #d4edda;
+            color: #155724;
+            font-family: var(--font-mono);
+            font-size: 0.68rem;
+            letter-spacing: 0.06em;
+            padding: 0.25rem 0.6rem;
+            border-radius: 2px;
+        }
+
+        .badge-fail {
+            background: #f8d7da;
+            color: #721c24;
+            font-family: var(--font-mono);
+            font-size: 0.68rem;
+            letter-spacing: 0.06em;
+            padding: 0.25rem 0.6rem;
+            border-radius: 2px;
+        }
+
+        /* ─── Footer ────────────────────────────────────────── */
+        footer {
+            background: var(--ink);
+            color: rgba(245,242,235,0.5);
+            padding: 2.5rem 0;
+            text-align: center;
+        }
+
+        .footer-logo {
+            font-family: var(--font-display);
+            font-size: 1.4rem;
+            color: var(--paper);
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+        }
+
+        .footer-logo i { color: var(--accent); }
+        .footer-logo span { color: var(--accent); }
+
+        footer p { font-size: 0.8rem; margin-top: 0.5rem; }
+
+        /* ─── Responsive ────────────────────────────────────── */
+        @media (max-width: 900px) {
+            .hero-grid { grid-template-columns: 1fr; }
+            .features-grid { grid-template-columns: 1fr 1fr; }
+            .feature-card:nth-child(2) { border-right: none; }
+            .feature-card:nth-child(1),
+            .feature-card:nth-child(2) { border-bottom: 1px solid var(--rule); }
+            .steps-grid { grid-template-columns: 1fr; }
+            .step { border-right: none; border-bottom: 1px solid var(--rule); }
+            .step:last-child { border-bottom: none; }
+            .demo-layout { grid-template-columns: 1fr; }
+            .section-head { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 600px) {
+            .features-grid { grid-template-columns: 1fr; }
+            .feature-card { border-right: none; border-bottom: 1px solid var(--rule); }
+            .nav-links { display: none; }
+            .dash-row { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ── Navbar ─────────────────────────────────── -->
+    <header class="navbar">
+        <div class="container nav-inner">
+            <div class="logo">
+                <i class="fa-solid fa-eye"></i> Color<span>Guard</span>
+            </div>
+            <nav>
+                <ul class="nav-links">
+                    <li><a href="#features">Features</a></li>
+                    <li><a href="#how">How It Works</a></li>
+                    <li><a href="#demo">Demo</a></li>
+                    <li><a href="#demo" class="btn btn-primary" style="padding:0.5rem 1.1rem; font-size:0.85rem;">Try Analyzer</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- ── Hero ───────────────────────────────────── -->
+    <section class="hero">
+        <div class="container hero-grid">
+            <div>
+                <div class="hero-eyebrow">
+                    <span class="hero-eyebrow-line"></span>
+                    <span>Advanced Accessibility Tool</span>
+                </div>
+                <h1>Design for <em>Everyone</em>.<br>Optimised by Intelligence.</h1>
+                <p class="hero-desc">An end-to-end analyser and auto-correction tool for UI colour palettes. Simulate CVDs and get accessible, beautiful combinations — instantly.</p>
+                <div class="hero-actions">
+                    <a href="#demo" class="btn btn-primary btn-large">Try the Demo <i class="fa-solid fa-arrow-right"></i></a>
+                    <a href="#features" class="btn btn-outline btn-large">Explore Features</a>
+                </div>
+            </div>
+
+            <div class="hero-card">
+                <div class="hero-card-top">
+                    <div class="card-dots"><span></span><span></span><span></span></div>
+                    <span class="card-label">accessibility_check.json</span>
+                </div>
+                <div class="hero-card-body">
+                    <div class="check-row">
+                        <div class="swatch s1"></div>
+                        <span class="check-arrow"><i class="fa-solid fa-arrow-right"></i></span>
+                        <div class="swatch s2"></div>
+                        <span class="pass-badge">✓ WCAG AA</span>
+                    </div>
+                    <div class="check-row">
+                        <div class="swatch s3"></div>
+                        <span class="check-arrow"><i class="fa-solid fa-arrow-right"></i></span>
+                        <div class="swatch s4"></div>
+                        <span class="pass-badge">✓ WCAG AAA</span>
+                    </div>
+                    <div class="check-row">
+                        <div class="swatch s5"></div>
+                        <span class="check-arrow"><i class="fa-solid fa-arrow-right"></i></span>
+                        <div class="swatch s6"></div>
+                        <span class="pass-badge">✓ WCAG AA</span>
+                    </div>
+                </div>
+                <div class="hero-stats">
+                    <div class="hero-stat">
+                        <div class="hero-stat-num">3</div>
+                        <div class="hero-stat-label">CVD Types</div>
+                    </div>
+                    <div class="hero-stat">
+                        <div class="hero-stat-num">WCAG</div>
+                        <div class="hero-stat-label">2.1 Compliant</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ── Features ───────────────────────────────── -->
+    <section id="features" class="features">
+        <div class="container">
+            <div class="section-head">
+                <div>
+                    <div class="section-num">01 — Features</div>
+                    <h2>Powerful Capabilities</h2>
+                </div>
+                <p>Equipping designers with the ultimate tools for inclusive interfaces that reach every user.</p>
+            </div>
+
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fa-solid fa-magnifying-glass-chart"></i></div>
+                    <h3>Intelligent Extraction</h3>
+                    <p>Computer vision algorithms automatically extract UI components, text, and critical colour relationships directly from your screens.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fa-solid fa-glasses"></i></div>
+                    <h3>CVD Simulation</h3>
+                    <p>Apply realistic perceptual colour-vision models tailored for Protanopia, Deuteranopia, and Tritanopia with clinical precision.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fa-solid fa-palette"></i></div>
+                    <h3>Algorithmic Correction</h3>
+                    <p>Generates alternative colour schemes that preserve visual hierarchy and aesthetics while strictly adhering to accessibility standards.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fa-solid fa-shield-halved"></i></div>
+                    <h3>WCAG Compliance</h3>
+                    <p>Evaluates colour pairings against formal contrast guidelines — WCAG 2.1 AA and AAA — ensuring universal readability for all users.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ── How It Works ───────────────────────────── -->
+    <section id="how" class="how">
+        <div class="container">
+            <div class="section-head">
+                <div>
+                    <div class="section-num">02 — Process</div>
+                    <h2>How It Works</h2>
+                </div>
+                <p>A seamless, end-to-end pipeline that transforms inaccessible interfaces into inclusive experiences.</p>
+            </div>
+
+            <div class="steps-grid">
+                <div class="step">
+                    <div class="step-num">01</div>
+                    <div class="step-tag">Step One</div>
+                    <h3>Analyse</h3>
+                    <p>Our algorithms extract colour palettes and UI components directly from your designs with pixel-level accuracy.</p>
+                </div>
+                <div class="step">
+                    <div class="step-num">02</div>
+                    <div class="step-tag">Step Two</div>
+                    <h3>Simulate</h3>
+                    <p>We apply advanced perceptual models to simulate Protanopia, Deuteranopia, and Tritanopia as they truly appear.</p>
+                </div>
+                <div class="step">
+                    <div class="step-num">03</div>
+                    <div class="step-tag">Step Three</div>
+                    <h3>Correct</h3>
+                    <p>Intelligent algorithms suggest accessible colour alternatives that preserve your original aesthetic intent.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ── Interactive Demo ───────────────────────── -->
+    <section id="demo" class="demo-section">
+        <div class="container">
+            <div class="section-head">
+                <div>
+                    <div class="section-num">03 — Demo</div>
+                    <h2>Interactive CVD Simulator</h2>
+                </div>
+                <p>Select a colour vision deficiency to see how standard UI elements are perceived, and watch our algorithm correct them.</p>
+            </div>
+
+            <div class="demo-layout">
+
+                <!-- Controls -->
+                <aside class="controls-panel">
+                    <h3>Simulation</h3>
+                    <p class="sub">Select a vision type to apply to the preview panel on the right.</p>
+
+                    <div class="option-label">Vision Type</div>
+                    <div class="radio-list" id="cvdOptions">
+                        <label class="radio-item active">
+                            <input type="radio" name="cvd" value="normal" checked>
+                            <span class="radio-dot"></span>
+                            <span>Normal Vision</span>
+                        </label>
+                        <label class="radio-item">
+                            <input type="radio" name="cvd" value="protanopia">
+                            <span class="radio-dot"></span>
+                            <span>Protanopia (Red-Blind)</span>
+                        </label>
+                        <label class="radio-item">
+                            <input type="radio" name="cvd" value="deuteranopia">
+                            <span class="radio-dot"></span>
+                            <span>Deuteranopia (Green-Blind)</span>
+                        </label>
+                        <label class="radio-item">
+                            <input type="radio" name="cvd" value="tritanopia">
+                            <span class="radio-dot"></span>
+                            <span>Tritanopia (Blue-Blind)</span>
+                        </label>
+                    </div>
+
+                    <div id="statusWarn" class="status-box status-warn status-hidden">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                        <span>Contrast ratio is too low for this vision type. Use Auto-Correct.</span>
+                    </div>
+                    <div id="statusOk" class="status-box status-ok">
+                        <i class="fa-solid fa-circle-check"></i>
+                        <span>Standard colours provide sufficient contrast.</span>
+                    </div>
+
+                    <button id="correctColorsBtn" class="btn-correct" disabled>
+                        <i class="fa-solid fa-wand-magic-sparkles"></i> Auto-Correct Colors
+                    </button>
+                </aside>
+
+                <!-- Preview -->
+                <div class="preview-panel">
+                    <div class="preview-topbar">
+                        <span class="preview-topbar-label">UI Component Preview</span>
+                        <span class="tag tag-outline" id="previewModeBadge">Normal</span>
+                    </div>
+
+                    <div class="widget-sandbox" id="widgetSandbox" data-vision="normal" data-corrected="false">
+                        <div class="dash-row">
+                            <div class="dash-card primary-card">
+                                <h4>Total Revenue</h4>
+                                <div class="dash-amount">$24,500</div>
+                                <div class="dash-trend"><i class="fa-solid fa-arrow-trend-up"></i> +14% this week</div>
+                            </div>
+                            <div class="dash-card warning-card">
+                                <h4>Alerts</h4>
+                                <div class="dash-amount">12</div>
+                                <div class="dash-trend"><i class="fa-solid fa-circle-exclamation"></i> Action Required</div>
+                            </div>
+                        </div>
+
+                        <div class="dash-btns">
+                            <button class="mock-btn submit-btn">Confirm Transaction</button>
+                            <button class="mock-btn cancel-btn">Cancel</button>
+                        </div>
+
+                        <div class="chart-row">
+                            <div class="bar bar-1"></div>
+                            <div class="bar bar-2"></div>
+                            <div class="bar bar-3"></div>
+                            <div class="bar bar-1" style="height:65%"></div>
+                            <div class="bar bar-2" style="height:90%"></div>
+                            <div class="bar bar-3" style="height:45%"></div>
+                        </div>
+                    </div>
+
+                    <div class="score-strip">
+                        <div class="score-cell">
+                            <div class="score-cell-label">Contrast Ratio</div>
+                            <div class="score-cell-value" id="ratioValue">4.5:1</div>
+                        </div>
+                        <div class="score-cell">
+                            <div class="score-cell-label">WCAG Status</div>
+                            <div class="score-cell-value">
+                                <span class="badge-pass" id="wcagStatus">Pass (AA)</span>
+                            </div>
+                        </div>
+                        <div class="score-cell">
+                            <div class="score-cell-label">Vision Mode</div>
+                            <div class="score-cell-value" id="visionLabel" style="font-size:0.9rem; font-family:var(--font-mono)">Normal</div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ── Footer ─────────────────────────────────── -->
+    <footer>
+        <div class="container">
+            <div class="footer-logo">
+                <i class="fa-solid fa-eye"></i> Color<span>Guard</span>
+            </div>
+            <p>&copy; 2026 ColorGuard — UI Color Accessibility Analyzer. All Rights Reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+    (() => {
+        const CVD = {
+            normal:       { primary: '#1a4a7a', green: '#2d6a4f', amber: '#b5631a', ratio: '4.5:1', pass: true,  label: 'Normal'        },
+            protanopia:   { primary: '#4a4a00', green: '#6a6a00', amber: '#c8c800', ratio: '1.9:1', pass: false, label: 'Protanopia'     },
+            deuteranopia: { primary: '#0000c8', green: '#0050c8', amber: '#c86400', ratio: '2.1:1', pass: false, label: 'Deuteranopia'   },
+            tritanopia:   { primary: '#007070', green: '#008080', amber: '#c84870', ratio: '2.4:1', pass: false, label: 'Tritanopia'     },
+        };
+
+        const CVD_CORRECTED = {
+            protanopia:   { primary: '#005fa3', green: '#00875a', amber: '#e07b00', ratio: '4.6:1', pass: true },
+            deuteranopia: { primary: '#0055b3', green: '#008060', amber: '#d97000', ratio: '4.8:1', pass: true },
+            tritanopia:   { primary: '#005c5c', green: '#007a7a', amber: '#c82050', ratio: '5.1:1', pass: true },
+        };
+
+        const sandbox    = document.getElementById('widgetSandbox');
+        const correctBtn = document.getElementById('correctColorsBtn');
+        const ratioBadge = document.getElementById('ratioValue');
+        const wcagBadge  = document.getElementById('wcagStatus');
+        const modeBadge  = document.getElementById('previewModeBadge');
+        const visionLbl  = document.getElementById('visionLabel');
+        const statusWarn = document.getElementById('statusWarn');
+        const statusOk   = document.getElementById('statusOk');
+        const radioItems = document.querySelectorAll('.radio-item');
+
+        let currentVision = 'normal';
+
+        function applyColors(colors) {
+            sandbox.querySelector('.primary-card').style.background = colors.primary;
+            sandbox.querySelector('.warning-card').style.background = colors.amber;
+            sandbox.querySelector('.submit-btn').style.background   = colors.green;
+            sandbox.querySelectorAll('.bar-1').forEach(b => b.style.background = colors.primary);
+            sandbox.querySelectorAll('.bar-2').forEach(b => b.style.background = colors.green);
+            sandbox.querySelectorAll('.bar-3').forEach(b => b.style.background = colors.amber);
+            ratioBadge.textContent = colors.ratio;
+            wcagBadge.textContent  = colors.pass ? 'Pass (AA)' : 'Fail';
+            wcagBadge.className    = colors.pass ? 'badge-pass' : 'badge-fail';
+        }
+
+        function updateUI(vision, corrected) {
+            const data  = corrected ? CVD_CORRECTED[vision] : CVD[vision];
+            const label = CVD[vision].label;
+            applyColors(data);
+            visionLbl.textContent = corrected ? label + ' (fixed)' : label;
+            modeBadge.textContent = corrected ? label + ' — Corrected' : label;
+
+            const needsCorrection = vision !== 'normal' && !corrected;
+            statusWarn.classList.toggle('status-hidden', !needsCorrection);
+            statusOk.classList.toggle('status-hidden',   needsCorrection);
+            correctBtn.disabled = !needsCorrection;
+        }
+
+        document.querySelectorAll('input[name="cvd"]').forEach(radio => {
+            radio.addEventListener('change', () => {
+                currentVision = radio.value;
+                radioItems.forEach(el => el.classList.remove('active'));
+                radio.closest('.radio-item').classList.add('active');
+                sandbox.dataset.corrected = 'false';
+                updateUI(currentVision, false);
+            });
+        });
+
+        correctBtn.addEventListener('click', () => {
+            sandbox.dataset.corrected = 'true';
+            updateUI(currentVision, true);
+        });
+
+        updateUI('normal', false);
+    })();
+    </script>
+
+</body>
+</html>
